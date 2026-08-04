@@ -7,12 +7,6 @@ pipeline {
 
     stages {
 
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
         stage('Stop Existing Stack') {
             steps {
                 sh '''
@@ -21,19 +15,23 @@ pipeline {
             }
         }
 
-        stage('Build Backend') {
-            steps {
-                sh '''
-                    docker compose build backend
-                '''
-            }
-        }
+        stage('Build Images') {
+            parallel {
+                stage('Build Backend') {
+                    steps {
+                        sh '''
+                            docker compose build backend
+                        '''
+                    }
+                }
 
-        stage('Build Frontend') {
-            steps {
-                sh '''
-                    docker compose build frontend
-                '''
+                stage('Build Frontend') {
+                    steps {
+                        sh '''
+                            docker compose build frontend
+                        '''
+                    }
+                }
             }
         }
 
@@ -50,7 +48,7 @@ pipeline {
                 sh '''
                     sleep 20
 
-                    curl -f http://localhost:8083 >/dev/null
+                    curl -f http://localhost:8085 >/dev/null
 
                     echo "Portfolio deployment successful!"
                 '''

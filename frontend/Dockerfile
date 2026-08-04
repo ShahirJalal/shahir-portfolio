@@ -1,3 +1,5 @@
+# syntax=docker/dockerfile:1
+
 # ---------- Build Stage ----------
 FROM node:20-alpine AS builder
 
@@ -6,8 +8,10 @@ WORKDIR /app
 # Copy dependency files first
 COPY package*.json ./
 
-# Install dependencies (cached)
-RUN npm ci
+# Install dependencies into a persistent npm cache mount, so packages
+# survive across builds even if this layer's Docker cache is invalidated
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci
 
 # Copy source
 COPY . .
