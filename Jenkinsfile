@@ -9,6 +9,15 @@ pipeline {
 
         stage('Stop Existing Stack') {
             steps {
+                // Secrets live in ~/shahir-portfolio.env on the server (chmod 600), outside the
+                // workspace so a clean checkout can't lose them.
+                sh '''
+                    if [ ! -f "$HOME/shahir-portfolio.env" ]; then
+                        echo "Missing ~/shahir-portfolio.env -- see .env.example" >&2
+                        exit 1
+                    fi
+                    install -m 600 "$HOME/shahir-portfolio.env" .env
+                '''
                 sh '''
                     docker compose down --remove-orphans || true
                 '''
